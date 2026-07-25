@@ -35,6 +35,20 @@ describe('Service Layer', () => {
         expect(result.suggestion).toEqual('Penyakit kanker tidak terdeteksi.');
     });
 
+    it('should dispose prediction tensor even if prediction.data throws error', async () => {
+        let predictionDisposed = false;
+        const mockModel = {
+            predict: () => ({
+                data: async () => { throw new Error('Data processing failure'); },
+                dispose: () => { predictionDisposed = true; }
+            })
+        };
+        const rawData = Buffer.alloc(224 * 224 * 4);
+        const jpegData = jpeg.encode({ width: 224, height: 224, data: rawData }, 50);
+        await expect(predictClassification(mockModel, jpegData.data)).rejects.toThrow('Data processing failure');
+        expect(predictionDisposed).toBe(true);
+    });
+
     it('should perform classification with real loaded graph model', async () => {
         const model = await loadModel();
         const rawData = Buffer.alloc(224 * 224 * 4);
