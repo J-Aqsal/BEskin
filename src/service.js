@@ -88,7 +88,7 @@ async function predictClassification(model, imageBuffer) {
         prediction = model.predict(tensor);
         const score = await prediction.data();
         const confidenceScore = score[0];
-
+        console.log('Confidence Score:', confidenceScore);
         let result = "Cancer";
         let suggestion = "Segera periksa ke dokter!";
 

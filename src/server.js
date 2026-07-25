@@ -1,8 +1,10 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
 const { v4: uuidv4 } = require('uuid');
 const { loadModel, predictClassification } = require('./service');
+const { storeData } = require('./storeData');
 
 const app = express();
 const port = process.env.PORT || 8080;
@@ -59,17 +61,21 @@ app.post('/predict', upload.single('image'), async (req, res, next) => {
         const id = uuidv4();
         const createdAt = new Date().toISOString();
 
+        const data = {
+            id,
+            result,
+            suggestion,
+            createdAt
+        };
+        await storeData(id, data);
+
         return res.status(200).json({
             status: "success",
             message: "Model is predicted successfully",
-            data: {
-                id,
-                result,
-                suggestion,
-                createdAt
-            }
+            data
         });
     } catch (error) {
+        console.error('Error during prediction or storing data:', error);
         next(error);
     }
 });
