@@ -9,8 +9,6 @@ describe('POST /predict Endpoint', () => {
         // Require app from server.js
         const serverModule = require('../src/server');
         app = serverModule.app;
-        // Small delay to ensure model loading IIFE completes
-        await new Promise((resolve) => setTimeout(resolve, 500));
     });
 
     it('should return 413 when image file size exceeds 1MB', async () => {
